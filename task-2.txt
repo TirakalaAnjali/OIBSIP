@@ -1,0 +1,64 @@
+import java.util.Random;
+import java.util.Scanner;
+
+public class GuessTheNumberGame {
+
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        Random random = new Random();
+
+        int totalPoints = 0;
+        int roundsPlayed = 0;
+
+        System.out.println("Welcome to the Number Guessing Game!");
+
+        boolean playAgain = true;
+        while (playAgain) {
+            roundsPlayed++;
+            System.out.println("\n--- Round " + roundsPlayed + " ---");
+
+            int lowerBound = 1;
+            int upperBound = 100;
+            int maxAttempts = 5;
+
+            int target = random.nextInt(upperBound - lowerBound + 1) + lowerBound;
+            int attempts = 0;
+            boolean gotIt = false;
+
+            System.out.printf("I have a number between %d and %d. You have %d attempts.%n",
+                              lowerBound, upperBound, maxAttempts);
+
+            while (attempts < maxAttempts && !gotIt) {
+                System.out.print("Enter your guess: ");
+                int guess = scanner.nextInt();
+                attempts++;
+
+                if (guess < target) {
+                    System.out.println("Too low!");
+                } else if (guess > target) {
+                    System.out.println("Too high!");
+                } else {
+                    System.out.printf("Correct! You guessed it in %d %s.%n",
+                                      attempts, attempts == 1 ? "attempt" : "attempts");
+                    gotIt = true;
+                    int points = (maxAttempts - attempts + 1) * 10; // scoring rule
+                    totalPoints += points;
+                    System.out.println("You earned " + points + " points this round.");
+                }
+            }
+
+            if (!gotIt) {
+                System.out.println("Out of attempts! The number was: " + target);
+            }
+
+            System.out.print("Play another round? (yes/no): ");
+            playAgain = scanner.next().equalsIgnoreCase("yes");
+        }
+
+        System.out.println("\nThanks for playing!");
+        System.out.println("Rounds played: " + roundsPlayed);
+        System.out.println("Total points earned: " + totalPoints);
+
+        scanner.close();
+    }
+}

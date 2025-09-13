@@ -1,0 +1,78 @@
+import java.util.*;
+
+class Book {
+    int id;
+    String title;
+    boolean issued;
+
+    Book(int id, String title) {
+        this.id = id;
+        this.title = title;
+        this.issued = false;
+    }
+
+    public String toString() {
+        return id + ". " + title + " (Issued: " + issued + ")";
+    }
+}
+
+public class MiniLibrary {
+    static Scanner sc = new Scanner(System.in);
+    static Map<Integer, Book> books = new HashMap<>();
+    static int bookId = 1;
+
+    public static void main(String[] args) {
+        while (true) {
+            System.out.println("\n1. Admin - Add Book\n2. View Books\n3. Issue Book\n4. Return Book\n5. Exit");
+            int choice = Integer.parseInt(sc.nextLine());
+
+            switch (choice) {
+                case 1 -> addBook();
+                case 2 -> viewBooks();
+                case 3 -> issueBook();
+                case 4 -> returnBook();
+                case 5 -> { System.out.println("Bye!"); return; }
+                default -> System.out.println("Invalid");
+            }
+        }
+    }
+
+    static void addBook() {
+        System.out.print("Book Title: ");
+        String title = sc.nextLine();
+        books.put(bookId, new Book(bookId++, title));
+        System.out.println("Added!");
+    }
+
+    static void viewBooks() {
+        if (books.isEmpty()) {
+            System.out.println("No books.");
+            return;
+        }
+        books.values().forEach(System.out::println);
+    }
+
+    static void issueBook() {
+        System.out.print("Enter Book ID to issue: ");
+        int id = Integer.parseInt(sc.nextLine());
+        Book b = books.get(id);
+        if (b == null) System.out.println("No book");
+        else if (b.issued) System.out.println("Already issued");
+        else {
+            b.issued = true;
+            System.out.println("Issued!");
+        }
+    }
+
+    static void returnBook() {
+        System.out.print("Enter Book ID to return: ");
+        int id = Integer.parseInt(sc.nextLine());
+        Book b = books.get(id);
+        if (b == null) System.out.println("No book");
+        else if (!b.issued) System.out.println("Not issued");
+        else {
+            b.issued = false;
+            System.out.println("Returned!");
+        }
+    }
+}

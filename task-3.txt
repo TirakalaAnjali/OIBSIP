@@ -1,0 +1,150 @@
+import java.util.*;
+
+class User {
+    String userId;
+    String pin;
+    double balance;
+    List<String> transactionHistory;
+
+    public User(String userId, String pin, double balance) {
+        this.userId = userId;
+        this.pin = pin;
+        this.balance = balance;
+        this.transactionHistory = new ArrayList<>();
+    }
+
+    public boolean authenticate(String enteredPin) {
+        return this.pin.equals(enteredPin);
+    }
+
+    public void deposit(double amount) {
+        balance += amount;
+        transactionHistory.add("Deposited ₹" + amount);
+        System.out.println("Deposited ₹" + amount);
+    }
+
+    public void withdraw(double amount) {
+        if (amount > balance) {
+            System.out.println("Insufficient funds.");
+        } else {
+            balance -= amount;
+            transactionHistory.add("Withdrew ₹" + amount);
+            System.out.println("Withdrew ₹" + amount);
+        }
+    }
+
+    public void transfer(User receiver, double amount) {
+        if (amount > balance) {
+            System.out.println("Insufficient balance.");
+        } else {
+            balance -= amount;
+            receiver.balance += amount;
+
+            transactionHistory.add("Transferred ₹" + amount + " to " + receiver.userId);
+            receiver.transactionHistory.add("Received ₹" + amount + " from " + this.userId);
+
+            System.out.println("Transferred ₹" + amount + " to " + receiver.userId);
+        }
+    }
+
+    public void showTransactionHistory() {
+        System.out.println("\n--- Transaction History for " + userId + " ---");
+        if (transactionHistory.isEmpty()) {
+            System.out.println("No transactions found.");
+        } else {
+            for (String entry : transactionHistory) {
+                System.out.println(entry);
+            }
+        }
+    }
+
+    public double getBalance() {
+        return balance;
+    }
+}
+
+public class ATMSystem {
+    static Scanner sc = new Scanner(System.in);
+    static Map<String, User> users = new HashMap<>();
+
+    public static void main(String[] args) {
+        // Predefined users
+        users.put("user1", new User("user1", "1111", 5000));
+        users.put("user2", new User("user2", "2222", 10000));
+        users.put("user3", new User("user3", "3333", 2000));
+
+        System.out.println("=== Welcome to ATM System ===");
+        System.out.print("Enter User ID: ");
+        String userId = sc.nextLine();
+
+        if (!users.containsKey(userId)) {
+            System.out.println("User not found.");
+            return;
+        }
+
+        System.out.print("Enter PIN: ");
+        String pin = sc.nextLine();
+
+        User currentUser = users.get(userId);
+
+        if (!currentUser.authenticate(pin)) {
+            System.out.println("Invalid PIN.");
+            return;
+        }
+
+        System.out.println("Login successful!\n");
+
+        while (true) {
+            System.out.println("\n--- ATM Menu ---");
+            System.out.println("1. Check Balance");
+            System.out.println("2. Transaction History");
+            System.out.println("3. Deposit");
+            System.out.println("4. Withdraw");
+            System.out.println("5. Transfer");
+            System.out.println("6. Quit");
+            System.out.print("Enter your choice: ");
+
+            int choice = Integer.parseInt(sc.nextLine());
+
+            switch (choice) {
+                case 1:
+                    System.out.println("Your balance: ₹" + currentUser.getBalance());
+                    break;
+                case 2:
+                    currentUser.showTransactionHistory();
+                    break;
+                case 3:
+                    System.out.print("Enter amount to deposit: ₹");
+                    double depositAmount = Double.parseDouble(sc.nextLine());
+                    currentUser.deposit(depositAmount);
+                    break;
+                case 4:
+                    System.out.print("Enter amount to withdraw: ₹");
+                    double withdrawAmount = Double.parseDouble(sc.nextLine());
+                    currentUser.withdraw(withdrawAmount);
+                    break;
+                case 5:
+                    System.out.print("Enter recipient user ID: ");
+                    String recipientId = sc.nextLine();
+
+                    if (!users.containsKey(recipientId)) {
+                        System.out.println("Recipient not found.");
+                        break;
+                    }
+
+                    User recipient = users.get(recipientId);
+
+                    System.out.print("Enter amount to transfer: ₹");
+                    double transferAmount = Double.parseDouble(sc.nextLine());
+
+                    currentUser.transfer(recipient, transferAmount);
+                    break;
+                case 6:
+                    System.out.println("Thank you for using the ATM. Goodbye!");
+                    return;
+                default:
+                    System.out.println("Invalid choice.");
+            }
+        }
+    }
+}

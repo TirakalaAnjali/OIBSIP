@@ -1,0 +1,191 @@
+import java.util.*;
+
+class User {
+    private String username;
+    private String password;
+    private String profile;
+
+    public User(String username, String password) {
+        this.username = username;
+        this.password = password;
+        this.profile = "Default profile information";
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public boolean checkPassword(String pwd) {
+        return this.password.equals(pwd);
+    }
+
+    public void updatePassword(String newPwd) {
+        this.password = newPwd;
+    }
+
+    public String getProfile() {
+        return profile;
+    }
+
+    public void updateProfile(String newProfile) {
+        this.profile = newProfile;
+    }
+}
+
+class Question {
+    String question;
+    String[] options;
+    int correctAnswer;
+
+    public Question(String question, String[] options, int correctAnswer) {
+        this.question = question;
+        this.options = options;
+        this.correctAnswer = correctAnswer;
+    }
+}
+
+public class OnlineExam {
+
+    static Scanner scanner = new Scanner(System.in);
+    static User user;
+    static List<Question> questions = new ArrayList<>();
+    static int[] userAnswers;
+    static boolean timeUp = false;
+
+    public static void main(String[] args) {
+        // Setup
+        user = new User("examUser", "password");
+        questions.add(new Question("Capital of India?", new String[]{"1. Delhi", "2. Mumbai", "3. Kolkata", "4. Chennai"}, 1));
+        questions.add(new Question("2 + 2 = ?", new String[]{"1. 3", "2. 4", "3. 5", "4. 6"}, 2));
+        questions.add(new Question("Java is a ?", new String[]{"1. Animal", "2. Island", "3. Programming Language", "4. Car"}, 3));
+        userAnswers = new int[questions.size()];
+        Arrays.fill(userAnswers, -1);
+
+        System.out.println("Welcome to Online Exam System");
+
+        if (!login()) {
+            System.out.println("Login failed. Exiting...");
+            return;
+        }
+
+        mainMenu();
+    }
+
+    private static boolean login() {
+        int attempts = 3;
+        while (attempts > 0) {
+            System.out.print("Username: ");
+            String uname = scanner.nextLine();
+            System.out.print("Password: ");
+            String pwd = scanner.nextLine();
+
+            if (uname.equals(user.getUsername()) && user.checkPassword(pwd)) {
+                System.out.println("Login successful!");
+                return true;
+            } else {
+                attempts--;
+                System.out.println("Invalid credentials. Attempts left: " + attempts);
+            }
+        }
+        return false;
+    }
+
+    private static void mainMenu() {
+        while (true) {
+            System.out.println("\nMenu:\n1. Update Profile\n2. Change Password\n3. Start Exam\n4. Logout");
+            System.out.print("Select: ");
+            String choice = scanner.nextLine();
+
+            switch (choice) {
+                case "1":
+                    updateProfile();
+                    break;
+                case "2":
+                    changePassword();
+                    break;
+                case "3":
+                    startExam();
+                    break;
+                case "4":
+                    System.out.println("Logging out...");
+                    return;
+                default:
+                    System.out.println("Invalid option");
+            }
+        }
+    }
+
+    private static void updateProfile() {
+        System.out.println("Current Profile: " + user.getProfile());
+        System.out.print("Enter new profile info: ");
+        String newProfile = scanner.nextLine();
+        user.updateProfile(newProfile);
+        System.out.println("Profile updated.");
+    }
+
+    private static void changePassword() {
+        System.out.print("Enter current password: ");
+        String oldPwd = scanner.nextLine();
+        if (!user.checkPassword(oldPwd)) {
+            System.out.println("Incorrect password.");
+            return;
+        }
+        System.out.print("Enter new password: ");
+        String newPwd = scanner.nextLine();
+        user.updatePassword(newPwd);
+        System.out.println("Password updated.");
+    }
+
+    private static void startExam() {
+        System.out.println("Exam started! You have 20 seconds to complete all questions.");
+
+        // Timer thread
+        Thread timerThread = new Thread(() -> {
+            try {
+                Thread.sleep(20000); // 20 seconds
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+            timeUp = true;
+            System.out.println("\nTime's up! Auto-submitting exam...");
+        });
+
+        timerThread.start();
+
+        for (int i = 0; i < questions.size(); i++) {
+            if (timeUp) break;
+            Question q = questions.get(i);
+            System.out.println("\nQ" + (i + 1) + ": " + q.question);
+            for (String opt : q.options) {
+                System.out.println(opt);
+            }
+            System.out.print("Your answer (1-4): ");
+
+            while (!scanner.hasNextInt()) {
+                System.out.print("Enter a number 1-4: ");
+                scanner.next();
+            }
+            int answer = scanner.nextInt();
+            scanner.nextLine(); // consume newline
+
+            if (answer < 1 || answer > 4) {
+                System.out.println("Invalid choice, question skipped.");
+                userAnswers[i] = -1;
+            } else {
+                userAnswers[i] = answer;
+            }
+        }
+
+        gradeExam();
+    }
+
+    private static void gradeExam() {
+        int score = 0;
+        for (int i = 0; i < questions.size(); i++) {
+            if (userAnswers[i] == questions.get(i).correctAnswer) {
+                score++;
+            }
+        }
+        System.out.println("\nYour score: " + score + " / " + questions.size());
+    }
+}
